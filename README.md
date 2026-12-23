@@ -51,3 +51,12 @@ Testing the private generated build: install Python Playwright, Pillow and its C
 python tests/studio_smoke.py --site dist/site --out /tmp/goal4-qa
 ```
 For a full migration check add `--prior /path/to/0.2-build`. Fixtures are generated at runtime. Screenshot/ZIP outputs contain game artwork; never add them to Git. See [changelog](CHANGELOG.md).
+
+0.3.1: on a save conflict, each browser tab keeps a separate local recovery copy including its selected player. An older recovery without a recorded player opens on slot 1. Recovery makes a new club and leaves the original intact. Collection backups are point-in-time snapshots and keep checkpoint identity, including 0.3.0 v1 backups. With the optional provider, both request modes expect JSON `data[0].b64_json`, not a raw image response.
+
+Regression commands (use disposable browser profiles; output archives contain artwork):
+```sh
+python tests/persistence.py --site dist/site --out /tmp/goal4-persistence
+python tests/ai_protocol.py --site dist/site --out /tmp/goal4-ai
+```
+The latter runs two ephemeral localhost TLS origins and requires OpenSSL; it sends no external traffic. For the upgrade fixture pass `--prior /path/to/0.3.0` to persistence.py. Use `--expect-old` only when intentionally testing the old 0.3.0 build.
