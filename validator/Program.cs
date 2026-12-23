@@ -5,6 +5,18 @@ using System.Security.Cryptography;
 var pack=ContentPack.LoadSet("reference/classic",args.Skip(1).ToArray());
 var image=T358SpriteImage.Parse(pack.SpriteImage!);
 Directory.CreateDirectory("qa/native");
+// Fitting-room frame sequences: use the shipping interpreter (direction 0), not guessed frame numbers.
+if(args.Length==0){
+ var animations=new Dictionary<string,List<int>>();foreach(var pair in new[]{("run",0x21),("kick",0x09),("fall",0x2d)}){
+  int script=image.PlayerScript(pair.Item2,0),step=0,timer=0;var ticks=new List<int>();var seen=new HashSet<(int,int)>();
+  for(int n=0;n<128;n++){if(!seen.Add((step,timer)))break; ticks.Add(image.Tick(script,ref step,ref timer));}
+  animations[pair.Item1]=ticks;
+ }
+ Directory.CreateDirectory("site");
+ using var fs=System.Text.Json.JsonDocument.Parse(File.ReadAllText("reference/classic/font/font.json"));
+ var chars=String.Concat(fs.RootElement.GetProperty("glyphs").EnumerateObject().Select(x=>x.Name));
+ File.WriteAllText("site/motion.js","const GAME_MOTION="+System.Text.Json.JsonSerializer.Serialize(animations)+";const GAME_GLYPHS="+System.Text.Json.JsonSerializer.Serialize(chars)+";");
+}
 foreach(var t in pack.Teams.Entries){
 var a=t.ArtData==null ? TeamArt.FromImage(image,t.ClassicIndex) : TeamArt.Parse(t.ArtData);
 var name=t.StableId.Replace('/','_');
