@@ -126,7 +126,7 @@ function field(){
  btn(game?'Поменять данные игры':'Подключить Goal 4',dataPanel)
 }
 $('full').onclick=field
-function inputFile(mode,callback){const f=$('pick');f.value='';f.accept=mode;f.onchange=async()=>{if(!f.files.length)return;try{note('Читаю файл…');await callback(f.files[0])}catch(e){note('Ошибка. '+e.message)}};f.click()}
+function inputFile(mode,callback){const f=$('pick');f.value='';f.accept=mode;f.onchange=async()=>{if(!f.files.length)return;try{note('Читаю файл…');await callback(f.files[0])}catch(e){let why=String(e?.message||'');if(!/[А-Яа-яЁё]{3}/.test(why)){let ext=f.files[0]?.name.split('.').pop().toLowerCase();why=({json:'Не удалось прочитать JSON проекта. Проверьте формат и синтаксис файла.',zip:'Не удалось прочитать ZIP. Выберите полный архив мода.',png:'Не удалось прочитать PNG. Выберите целый файл нужного шаблона.'})[ext]||'Не удалось прочитать файл. Проверьте его формат.'}note('Ошибка. '+why)}};f.click()}
 function dataPanel(){
  panel('Графика Goal 4')
  add('p',game?'Данные T358 v0.7.1 подключены. Тело, расположение головы и порядок слоёв читаются из игры.':'Без игровых файлов показано условное тело. Выберите полный ZIP игры v0.7.1 или файл game/packs/classic/graphics/t358-sprites.bin. Из архива читается только графика игроков.')

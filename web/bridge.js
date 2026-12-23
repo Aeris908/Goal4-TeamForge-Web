@@ -59,31 +59,63 @@ function hydrateOldArt(t){
 function applyTeam(t,n=0){
  hydrateOldArt(t);team=t;ghost=false;select(n);
 }
-function range(v,lo,hi,label){if(!Number.isInteger(+v)||+v<lo||+v>hi)throw Error(label+': '+lo+'…'+hi);return +v}
-function checkMeta(m){const q=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n;const nm=(o,n)=>{if(o&&(!q(o.ru,n)||!q(o.en,n)))throw Error('Имена RU/EN должны занимать до '+n+' символов')};
- if(!/^[a-z0-9][a-z0-9-]{0,31}$/.test(m.id))throw Error('Неверный ID команды');nm(m.names,16);
- if(m.characters){if(!Array.isArray(m.characters)||m.characters.length!==6)throw Error('Должно быть шесть игроков');
- for(let c of m.characters){nm(c.names,8);for(let [k,max] of Object.entries({hp:255,speedClass:3,aiClass:3,contact:3,skills:255}))if(k in c)range(c[k],0,max,k);
- if(c.extra && (c.extra.length!==2||(range(c.extra[0],0,255,'extra')&3)||(range(c.extra[1],0,255,'extra')&~60)))throw Error('Неверные резервные биты');
- if(c.super){if('id' in c.super && (range(c.super.id,0,48,'супер')===45||'ref' in c.super))throw Error('Неизвестный суперудар');if('power' in c.super)range(c.super.power,0,255,'сила')}}}
- const fields=(o,keys)=>{if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!keys.includes(k)))throw Error('Неизвестное поле игрового JSON')};
- const vector=(v,n)=>{if(!Array.isArray(v)||v.length!==n)throw Error('Неверная длина массива');for(let x of v)range(x,0,255,'Байт')};
- fields(m,['id','template','names','behaviour','environment','series','palettes','characters','art','customSkills']);if(m.names)fields(m.names,['ru','en']);
- if(m.art){fields(m.art,['file']);if(!pathOK(m.art.file))throw Error('Неверный путь к графике')}
- if(m.behaviour){let b=m.behaviour;fields(b,['aiSet','forceFormation1','scriptPose','kickoffFlag','carrierAi']);if('aiSet'in b)range(b.aiSet,0,3,'Набор ИИ');if('carrierAi'in b)vector(b.carrierAi,2);for(let k of ['forceFormation1','scriptPose','kickoffFlag'])if(k in b&&typeof b[k]!=='boolean')throw Error('Ожидается true / false')}
- if(m.environment){let e=m.environment;fields(e,['stadium','field','weather','music']);for(let [k,v] of Object.entries(e))range(v,0,{stadium:3,field:3,weather:15,music:255}[k],k)}
- if(m.series){fields(m.series,['points']);if('points'in m.series)range(m.series.points,0,255,'Серия')}if(m.palettes)vector(m.palettes,2);
- for(let c of m.characters||[]){fields(c,['names','hp','speedClass','contact','aiClass','skills','extra','super']);if(c.names)fields(c.names,['ru','en']);if(c.super){fields(c.super,['id','ref','power']);if('ref'in c.super&&!/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]{0,31}$/.test(c.super.ref))throw Error('Неверная ссылка на супер')}}
+function range(v,lo,hi,label){
+ const n=typeof v==='number'?v:typeof v==='string'&&/^(?:[0-9]+|0[xX][a-fA-F0-9]+)$/.test(v)?Number(v):NaN;
+ if(!Number.isInteger(n)||n<lo||n>hi)throw Error(label+': нужно целое число от '+lo+' до '+hi);return n
+}
+const rec=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const gamePathOK=s=>pathOK(s)&&s.length<=200&&!/[^a-zA-Z0-9._/-]/.test(s);
+function fields(v,keys,label){if(!rec(v))throw Error(label+': нужен объект');for(const k of Object.keys(v))if(!keys.includes(k))throw Error(label+': неизвестное поле «'+k+'»')}
+function required(v,keys,label){for(const k of keys)if(!Object.hasOwn(v,k))throw Error(label+': отсутствует поле «'+k+'»')}
+function checkMeta(m){
+ const nameKeys=['ru','en'],beh=['aiSet','forceFormation1','scriptPose','kickoffFlag','carrierAi'],env={stadium:3,field:3,weather:15,music:255},stats={hp:255,speedClass:3,aiClass:3,contact:3,skills:255};
+ function nm(o,n,label){fields(o,nameKeys,label);for(const l of nameKeys)if(typeof o[l]!=='string'||!o[l].length||o[l].length>n)throw Error(label+' '+l.toUpperCase()+': от 1 до '+n+' позиций UTF-16 (эмодзи может занимать две)')}
+ function vec(v,n,label){if(!Array.isArray(v)||v.length!==n)throw Error(label+': требуется '+n+' значений');v.forEach(x=>range(x,0,255,label))}
+ fields(m,['id','template','names','behaviour','environment','series','palettes','characters','art','customSkills'],'Команда');
+ if(typeof m.id!=='string'||!/^[a-z0-9][a-z0-9-]{0,31}$/.test(m.id))throw Error('ID команды: от 1 до 32 строчных латинских букв, цифр и дефисов; первый знак не дефис.');
+ const full=!Object.hasOwn(m,'template');
+ if(full)required(m,['names','behaviour','environment','series','palettes','characters'],'Команда без шаблона');
+ else if(typeof m.template!=='string'||!m.template)throw Error('Шаблон: нужен идентификатор команды');
+ else if(m.template.startsWith('classic/')&&!('names' in m))throw Error('Команде на классической основе нужны собственные названия RU и EN.');
+ if('names' in m)nm(m.names,16,'Название команды');
+ if('behaviour' in m){let b=m.behaviour;fields(b,beh,'Поведение');if(full)required(b,beh,'Поведение');if('aiSet'in b)range(b.aiSet,0,3,'Набор ИИ');if('carrierAi'in b)vec(b.carrierAi,2,'ИИ с мячом');for(let k of beh.slice(1,4))if(k in b&&typeof b[k]!=='boolean')throw Error('Поведение '+k+': нужно true или false')}
+ if('environment'in m){let e=m.environment;fields(e,Object.keys(env),'Окружение');if(full)required(e,Object.keys(env),'Окружение');for(const k in e)range(e[k],0,env[k],k)}
+ if('series'in m){fields(m.series,['points'],'Серия');if(full)required(m.series,['points'],'Серия');if('points'in m.series)range(m.series.points,0,255,'Очки серии')}
+ if('palettes'in m)vec(m.palettes,2,'Палитры');
+ if('characters'in m){if(!Array.isArray(m.characters)||m.characters.length!==6)throw Error('Должно быть шесть игроков');
+ for(const [i,c] of m.characters.entries()){const label='Игрок '+(i+1),keys=['names',...Object.keys(stats),'super'];fields(c,[...keys,'extra'],label);if(full)required(c,keys,label);
+ if('names'in c)nm(c.names,8,label);for(const k in stats)if(k in c)range(c[k],0,stats[k],label+' · '+k);
+ if('extra'in c){vec(c.extra,2,label+' · extra');if((Number(c.extra[0])&3)||(Number(c.extra[1])&~60))throw Error(label+': неверные резервные биты')}
+ if('super'in c){let s=c.super;fields(s,['id','ref','power'],label+' · суперудар');if(full){required(s,['power'],label+' · суперудар');if(!('ref'in s||'id'in s))throw Error(label+': у суперудара нет ID или ссылки')}if('id'in s&&(range(s.id,0,48,label+' · суперудар')===45||'ref'in s))throw Error(label+': неизвестный или неоднозначный суперудар');if('ref'in s&&(typeof s.ref!=='string'||!/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]{0,31}$/.test(s.ref)))throw Error(label+': неверная ссылка на суперудар');if('power'in s)range(s.power,0,255,label+' · сила супера')}
+ }}
+ if('art'in m){fields(m.art,['file'],'Графика');if('file'in m.art&&!gamePathOK(m.art.file))throw Error('Неверный путь к графике: нужны латинские буквы, цифры, точка, дефис, подчёркивание и /')}
+ if('customSkills'in m&&!Array.isArray(m.customSkills))throw Error('Пользовательские навыки: нужен массив');
  return m
 }
+function checkManifest(m){
+ const idOK=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,47}$/.test(s);
+ const ver=s=>{if(typeof s!=='string'||!/^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$/.test(s))throw Error('Версия мода: нужны три числа, например 1.0.0, без ведущих нулей и суффиксов');return s.split('.').map(Number)};
+ fields(m,['format','id','name','version','kind','provides','requires','source','files','description','authors','homepage'],'Манифест');
+ if(m.format!==1||m.kind!=='mod'||!Array.isArray(m.files)||'provides'in m)throw Error('Нужен манифест мода формата 1 со списком файлов.');
+ if(!idOK(m.id))throw Error('ID мода: от 1 до 48 строчных латинских букв, цифр и дефисов; первый знак не дефис.');
+ if(typeof m.name!=='string'||!m.name.length||m.name.length>80)throw Error('Название мода: от 1 до 80 символов.');ver(m.version);
+ if(!Array.isArray(m.requires)||!m.requires.length)throw Error('Укажите хотя бы одну зависимость мода (обычно classic).');
+ for(let d of m.requires){fields(d,['id','version'],'Зависимость');if(!idOK(d.id)||typeof d.version!=='string')throw Error('Зависимость: нужны ID и диапазон версий.');
+ const parts=d.version.split(' ').filter(Boolean);if(!parts.length)throw Error('Пустой диапазон версий зависимости.');
+ let ok=true;for(const t of parts){let match=/^(>=|<=|>|<|=)(.+)$/.exec(t);if(!match)throw Error('Диапазон версий: укажите сравнение, например >=1.0.0 <2.0.0.');let v=ver(match[2]);if(d.id==='classic'){let b=ver(GAME_CLASSIC_VERSION),delta=0;for(let i=0;i<3&&!delta;i++)delta=b[i]-v[i];ok&&={'>=':delta>=0,'<=':delta<=0,'>':delta>0,'<':delta<0,'=':delta===0}[match[1]]}}
+ if(!ok)throw Error('Мод требует classic '+d.version+'; в редакторе classic '+GAME_CLASSIC_VERSION+'.')}
+ for(const f of m.files){if(!rec(f)||!gamePathOK(f.path))throw Error('Путь файла мода: до 200 знаков ASCII без пробелов, только буквы, цифры, точка, дефис, подчёркивание и /.')}
+ return m
+}
+
 function gameMeta(t){let m=tc(t.meta||{});m.id=t.teamId||'team';if(!('template' in m)&&!t.templateLess)m.template='classic/'+countries[t.base];m.names={ru:t.ru,en:t.en};m.characters=t.players.map((q,i)=>({...m.characters?.[i],names:{ru:q.ru,en:q.en}}));m.art={file:t.artPath||'graphics/team.art.bin'};return checkMeta(m)}
 const pathOK=s=>typeof s==='string'&&s.length>0&&s.length<240&&!s.startsWith('/')&&!s.includes('\\')&&!s.includes(':')&&!s.split('/').some(v=>!v||v==='.'||v==='..'||['__proto__','constructor','prototype'].includes(v));
-async function gameMod(t){const pk=t.packId||t.id,metaPath=t.metaPath||'teams/team.team.json',artPath=t.artPath||'graphics/team.art.bin';if(!pathOK(pk)||!pathOK(metaPath)||!pathOK(artPath))throw Error('Небезопасный путь');let m=gameMeta(t),files=Object.create(null);for(let [k,v] of Object.entries(t.other||{}))files[k]=from64(v);
+async function gameMod(t){const pk=t.packId||t.id,metaPath=t.metaPath||'teams/team.team.json',artPath=t.artPath||'graphics/team.art.bin';if(!pathOK(pk)||!gamePathOK(metaPath)||!gamePathOK(artPath))throw Error('Неверный путь к данным команды');let m=gameMeta(t),files=Object.create(null);for(let [k,v] of Object.entries(t.other||{}))files[k]=from64(v);
  files[metaPath]=utf(JSON.stringify(m,null,2));files[artPath]=serializeArt(t);
- let man=tc(t.man||{format:1,id:pk,name:t.en,version:'1.0.0',kind:'mod',requires:[{id:'classic',version:'>=1.0.0 <2.0.0'}],files:[]});man.id=pk;for(let path in files){if(!pathOK(path))throw Error('Неверный путь');let f=man.files.find(o=>o.path===path);if(!f){man.files.push(f={path,kind:path===metaPath?'team':'team-art'})}f.size=files[path].length;f.sha256=await sha(files[path])}files['manifest.json']=utf(JSON.stringify(man,null,2));let out=Object.create(null);for(let k in files)out[pk+'/'+k]=files[k];return fflate.zipSync(out,{level:6})
+ let man=tc(t.man||{format:1,id:pk,name:t.en,version:'1.0.0',kind:'mod',requires:[{id:'classic',version:'>=1.0.0 <2.0.0'}],files:[]});man.id=pk;for(let path in files){if(!gamePathOK(path))throw Error('Неверный игровой путь файла');let f=man.files.find(o=>o.path===path);if(!f){man.files.push(f={path,kind:path===metaPath?'team':'team-art'})}f.size=files[path].length;f.sha256=await sha(files[path])}checkManifest(man);files['manifest.json']=utf(JSON.stringify(man,null,2));let out=Object.create(null);for(let k in files)out[pk+'/'+k]=files[k];return fflate.zipSync(out,{level:6})
 }
 async function inspectMod(raw){if(raw.length>24e6)throw Error('ZIP больше 24 МБ');let total=0,num=0,seen=new Set();let fs=fflate.unzipSync(raw,{filter(e){if(e.name.endsWith('/'))return false;if(!pathOK(e.name)||seen.has(e.name)||++num>500||(total+=e.originalSize)>32e6)throw Error('Неверная структура, путь или размер ZIP');seen.add(e.name);return true}});
- let manifests=Object.keys(fs).filter(s=>s==='manifest.json'||s.endsWith('/manifest.json'));if(manifests.length!==1)throw Error('Выберите один мод, не весь релиз');const mp=manifests[0],root=mp.slice(0,-13),man=JSON.parse(tdecode(fs[mp]));if(man.format!==1||man.kind!=='mod'||!Array.isArray(man.files)||!pathOK(man.id))throw Error('Требуется manifest формата 1, kind=mod');
+ let manifests=Object.keys(fs).filter(s=>s==='manifest.json'||s.endsWith('/manifest.json'));if(manifests.length!==1)throw Error('Выберите один мод, не весь релиз');const mp=manifests[0],root=mp.slice(0,-13),man=JSON.parse(tdecode(fs[mp]));checkManifest(man);
  const filemap=new Map();for(let x of man.files){if(!pathOK(x.path)||filemap.has(x.path))throw Error('Повтор или неверный путь');const d=fs[root+x.path];if(!d||d.length!==x.size||await sha(d)!==String(x.sha256).toLowerCase())throw Error('Не совпал размер или SHA-256: '+x.path);filemap.set(x.path,d)}
  let candidates=man.files.filter(o=>o.kind==='team');if(!candidates.length)throw Error('В моде нет команды');return {candidates,select(path){let m=checkMeta(JSON.parse(tdecode(filemap.get(path)))),template=m.template;
  const parsed=candidates.map(k=>[k.path,checkMeta(JSON.parse(tdecode(filemap.get(k.path))))]),all=new Map(parsed.map(([p,q])=>[q.id,q]));if(all.size!==parsed.length)throw Error('Повтор ID команды');

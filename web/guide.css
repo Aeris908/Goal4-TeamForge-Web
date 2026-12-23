@@ -3,3 +3,5 @@
 @media(max-width:700px){#guide{font-size:11px;padding:2px 9px;min-height:28px}.mast .buildtag{display:none}.paletteIntro{margin-top:5px}#pal{margin:3px 0 5px}.inkInfo{min-height:28px;margin-bottom:8px}.inkRow button{min-height:41px;height:41px!important}.skillsGrid{grid-template-columns:1fr}.paramGroup .formGrid{gap:7px}.editSwatches label{font-size:11px}.work #tools button{min-height:40px}}
 @media(max-width:440px){.paramGroup .formGrid{grid-template-columns:1fr}.kitDemo{grid-column:1}.kitChips{grid-template-columns:1fr 1fr}#panel{max-height:88dvh}.kitChips span{font-size:10px}.swatchSet small{font-size:9px}}
 
+
+.fontPreview{display:flex;align-items:center;gap:.45rem;min-height:20px}.fontPreview small{font-size:.72rem;color:var(--muted,#aaa)}.fontPreview canvas{max-width:100%;height:auto;image-rendering:pixelated}.glyphNotice{color:#ffd49f;line-height:1.35}

@@ -60,3 +60,8 @@ python tests/persistence.py --site dist/site --out /tmp/goal4-persistence
 python tests/ai_protocol.py --site dist/site --out /tmp/goal4-ai
 ```
 The latter runs two ephemeral localhost TLS origins and requires OpenSSL; it sends no external traffic. For the upgrade fixture pass `--prior /path/to/0.3.0` to persistence.py. Use `--expect-old` only when intentionally testing the old 0.3.0 build.
+
+### Names and compatibility (0.3.2)
+Team names occupy 1–16 UTF-16 code units; player names 1–8. File acceptance is not the same as font coverage: the preview uses the installed v0.7.1 pixel font, including a font from the open mod if supplied. Unsupported glyphs are shown as squares, not transliterated when saving. Packs installed separately in a particular game can affect the final result.
+
+To reproduce the offline edge matrix, generate packs using `python tests/edge_fixtures.py /tmp/teamforge-edge`. In a **private** build workspace with the official DLLs and `reference/classic` assembled exactly as in `scripts/build_local.py`, run `dotnet run --project validator/test.csproj -- edge-matrix /tmp/teamforge-edge /tmp/native-edge.json`. Then run `PYTHONDONTWRITEBYTECODE=1 python tests/edge_matrix.py --site /path/to/built/site --fixtures /tmp/teamforge-edge --oracle /tmp/native-edge.json --out /tmp/edge-browser`; add `--firefox /path/to/firefox` for Firefox. The native oracle also supplies bitmap hashes. Do not commit generated outputs or screenshots. These checks cover named test cases, not every third-party script or OS.

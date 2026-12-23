@@ -2,6 +2,7 @@ using Kunio.Game.Content.Packs;
 using Kunio.Game.Content.TeamFiles;
 using Kunio.Game.Core.Sprites;
 using System.Security.Cryptography;
+if(args.Length==3 && args[0]=="edge-matrix"){EdgeMatrix.Run(args[1],args[2]);return;}
 var pack=ContentPack.LoadSet("reference/classic",args.Skip(1).ToArray());
 var image=T358SpriteImage.Parse(pack.SpriteImage!);
 Directory.CreateDirectory("qa/native");
@@ -13,9 +14,11 @@ if(args.Length==0){
   animations[pair.Item1]=ticks;
  }
  Directory.CreateDirectory("site");
- using var fs=System.Text.Json.JsonDocument.Parse(File.ReadAllText("reference/classic/font/font.json"));
- var chars=String.Concat(fs.RootElement.GetProperty("glyphs").EnumerateObject().Select(x=>x.Name));
- File.WriteAllText("site/motion.js","const GAME_MOTION="+System.Text.Json.JsonSerializer.Serialize(animations)+";const GAME_GLYPHS="+System.Text.Json.JsonSerializer.Serialize(chars)+";");
+ var font=Kunio.Game.Content.Text.PixelFont.Create(pack.Fonts);
+ var fontMap=font.Characters.OrderBy(x=>x,StringComparer.Ordinal).ToDictionary(x=>x,x=>Convert.ToHexString(font.Glyph(x)));
+ string json(object x)=>System.Text.Json.JsonSerializer.Serialize(x);
+ File.WriteAllText("site/motion.js","const GAME_MOTION="+json(animations)+";const GAME_FONT="+json(fontMap)+";const GAME_MISSING="+json(Convert.ToHexString(Kunio.Game.Content.Text.PixelFont.Missing))+";const GAME_CLASSIC_VERSION="+json(PackManifest.Parse(File.ReadAllBytes("reference/classic/manifest.json")).Version.ToString())+";");
+
 }
 foreach(var t in pack.Teams.Entries){
 var a=t.ArtData==null ? TeamArt.FromImage(image,t.ClassicIndex) : TeamArt.Parse(t.ArtData);
