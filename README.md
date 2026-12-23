@@ -40,3 +40,14 @@ The builder verifies the ZIP hash and exact clean checkout, derives native layou
 - `dist/site/`: generated locally, ignored from Git; never commit or republish this directory.
 
 Target game and original TeamForge 0.1: QAEnot and contributors. Compatibility pin: `v0.7.1`, commit `e11db3e11c5269c8108ddc3afd95d172a744ef2a`. Third-party names and assets remain with their respective rights holders. This project is unofficial and non-commercial.
+
+## Local library and drawing tools (0.3)
+The library uses IndexedDB on this browser and origin. Creation preserves the original 0.2 draft in localStorage; manual/automatic checkpoints retain the original and at most 23 later entries per club. Use **Коллекция команд → Скачать копию коллекции** before moving browsers or clearing site data. A backup includes artwork, mod attachments and history: share it only deliberately. Import adds new records; it never replaces existing clubs. A multi-mod archive contains separate installable ZIPs, not one playable pack. A duplicate of a mod with cross-references may retain its game ID; do not install both versions together.
+Bulk edits show before/after before applying and support undo or history. The fitting room renders six native sprites; the field layout and animation playback speed are for visual review, not a match simulation. Export preflight reopens the ZIP and validates the manifest, roster and art.
+The optional graphics assistant works offline with a generated prompt and PNG. PNGs are locally nearest-sampled, alpha-thresholded and mapped to the true palette and editable mask. To contact a provider, explicitly open **Подключить свой API**, enter its HTTPS base, image model and a limited key, and confirm the exact origin. Only the displayed text prompt (including palette colours and geometry, never your source pixels) is sent; no app proxy, logs or key persistence. The provider must allow browser CORS, support the OpenAI-compatible images/generations route and return a PNG in data[0].b64_json. For URL-only providers, use their interface and import the downloaded PNG. Closing the panel discards the key; provider-side retention/billing are outside the editor.
+
+Testing the private generated build: install Python Playwright, Pillow and its Chromium (or supply a Playwright-compatible Firefox via --firefox), then run:
+```sh
+python tests/studio_smoke.py --site dist/site --out /tmp/goal4-qa
+```
+For a full migration check add `--prior /path/to/0.2-build`. Fixtures are generated at runtime. Screenshot/ZIP outputs contain game artwork; never add them to Git. See [changelog](CHANGELOG.md).

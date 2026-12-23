@@ -52,9 +52,12 @@ function compact(b){let a=bytes(b.length/2);for(let i=0;i<b.length;i+=2)a[i>>1]=
 function putPixels(cv,a,pal,w,h,mirror=false){cv.width=w;cv.height=h;let ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),colors=pal.map(hex);a.forEach((v,i)=>{if(!v)return;let j=4*(mirror?(i-i%w+w-1-i%w):i);im.data.set([...colors[v],255],j)});ctx.putImageData(im,0,0)}
 function renderNative(cv,t,n,f,mirror=false){let q=t.players[n];putPixels(cv,indexed(t,n,f,n===5).a,curPal(q,t.kit??0),72,64,mirror)}
 function activePreview(){if(p&&bank){p.head=b64(bank);renderNative($('preview'),team,player,sceneFrame,flip)}}
-function applyTeam(t,n=0){
+function hydrateOldArt(t){
  if(!t.badge){let q=classicTeam(t.base);t.badge=q.badge;t.badgePal=q.badgePal;t.drawings={};t.meta=q.meta;t.teamId='team';t.packId=t.id;t.metaPath='teams/team.team.json';t.artPath='graphics/team.art.bin'}
- team=t;ghost=false;select(n);
+ return t;
+}
+function applyTeam(t,n=0){
+ hydrateOldArt(t);team=t;ghost=false;select(n);
 }
 function range(v,lo,hi,label){if(!Number.isInteger(+v)||+v<lo||+v>hi)throw Error(label+': '+lo+'…'+hi);return +v}
 function checkMeta(m){const q=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n;const nm=(o,n)=>{if(o&&(!q(o.ru,n)||!q(o.en,n)))throw Error('Имена RU/EN должны занимать до '+n+' символов')};

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ALLOW={
  '.gitignore','.gitattributes','README.md','README.ru.md','requirements.txt',
  'scripts/audit_source.py','scripts/build_classic.py','scripts/build_layout.py','scripts/build_local.py','scripts/make_labels.py',
- 'validator/Program.cs','validator/test.csproj',
+ 'tests/studio_smoke.py','validator/Program.cs','validator/test.csproj',
  'web/app.js','web/bridge.js','web/credits.html','web/engine.js','web/fflate-LICENSE.txt','web/fflate.js','web/guide.js','web/guide.css',
  'web/fitting.js','web/ai.js','web/ai-endpoint.html','web/ai-endpoint.css','web/ai-endpoint.js','web/bulk.js','web/clubs.js','web/studio.css','CHANGELOG.md','web/index.html','web/sheets.js','web/style.css','web/workbench.css','web/workbench.js',
 }
