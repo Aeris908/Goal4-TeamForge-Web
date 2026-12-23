@@ -8,7 +8,7 @@ ALLOW={
  'scripts/audit_source.py','scripts/build_classic.py','scripts/build_layout.py','scripts/build_local.py','scripts/make_labels.py',
  'validator/Program.cs','validator/test.csproj',
  'web/app.js','web/bridge.js','web/credits.html','web/engine.js','web/fflate-LICENSE.txt','web/fflate.js','web/guide.js','web/guide.css',
- 'web/index.html','web/sheets.js','web/style.css','web/workbench.css','web/workbench.js',
+ 'web/clubs.js','web/studio.css','CHANGELOG.md','web/index.html','web/sheets.js','web/style.css','web/workbench.css','web/workbench.js',
 }
 found=set()
 for p in ROOT.rglob('*'):
