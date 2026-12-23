@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src  'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10181c"><title>TeamForge · Мастерская Goal 4</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="guide.css"></head>
+<body><main><div class="mast"><span class="labeltop">NEKKETSU / GOAL 4</span><strong>TeamForge<span> / Мастерская</span></strong><button id="guide" title="Короткая инструкция по мастерской">Справка</button><span class="buildtag">T358 · 0.7.1</span></div>
+<header><button id="squad" class="plain" aria-label="Команда"><span class="crest"></span><span id="who"></span><i data-i="down"></i></button><button class="soft" id="share"><i data-i="share"></i>Экспорт</button></header>
+<div class="work"><aside class="side"><div class="sectionNo">01 / КОМАНДА</div><h1 id="identity">Состав</h1><button id="newBase" class="nativebtn">Выбрать основу</button><div id="lineup" aria-label="Шесть игроков"></div><div class="navlinks"><button id="rosterMeta">Игроки и навыки</button><button id="teamAttrs">Параметры команды</button><button id="emblemEdit">Эмблема</button><button id="bodyEdit">Тело и слой позы</button></div></aside><section id="editor"><div class="sectionNo editorLabel">02 / ПИКСЕЛЬНАЯ СТУДИЯ</div>
+<div class="scene">
+<div class="sceneLeft"><button id="playerPick" class="bare"><b id="name"></b> <i data-i="down"></i></button><div id="role"></div><button id="source"></button></div>
+<canvas id="preview" width="72" height="64"></canvas>
+<div class="sceneRight"><button id="mirror" title="Развернуть игрока" aria-label="Развернуть игрока"><i data-i="flip"></i></button><button id="full" aria-label="Все кадры"><i data-i="full"></i></button></div>
+</div>
+<button id="step" class="plain"><span id="stepname"></span><span id="progress"></span><i data-i="grid"></i></button>
+<div class="meter"><div id="fill"></div></div>
+<div class="prompt" id="hint"></div>
+<div id="board"><canvas id="paint" aria-label="Пиксельный холст головы"></canvas><div id="glass"><canvas id="lens" width="84" height="84"></canvas></div></div>
+<div id="tools"></div>
+<div class="swatches" id="pal"></div>
+<div class="actions"><button id="prev" class="soft" aria-label="Назад"><i data-i="left"></i></button><button id="options" class="soft"><i data-i="tune"></i>Ещё</button><button id="next" class="accent">Готово <i data-i="right"></i></button></div>
+</section></div><footer>TeamForge · Goal 4 / QAEnot · некоммерческая фанатская мастерская · <a href="credits.html">Источники и форматы</a></footer>
+</main>
+<div id="shade" hidden><section id="panel"><div class="top"><h2 id="heading"></h2><button id="close" class="soft" aria-label="Закрыть"><i data-i="x"></i></button></div><article id="content"></article></section></div>
+<div id="toast" hidden></div><input hidden type="file" id="pick">
+<script src="fflate.js"></script><script src="layout.js"></script><script src="engine.js"></script><script src="classic-data.js"></script><script src="bridge.js"></script><script src="sheets.js"></script><script src="app.js"></script><script src="workbench.js"></script><script src="captions.js"></script><script src="guide.js"></script></body></html>
