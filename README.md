@@ -6,6 +6,10 @@ Web-based team and pixel editor targeting **Kunio-kun Goal 4 v0.7.1**. Draw six 
 
 **This is not the game, a ROM, nor a redistribution of official game data.** Official artwork, game strings, geometry data, executable code, music and demonstration atlas are generated from your own local inputs and are not included here. Do not upload the privately generated output, original ZIP, PNG templates derived from the game, or game files to the repository. Follow the game and asset rights holders' terms; authorization for one local/non-commercial project is not a blanket right to redistribute. No license for the game data is granted by this repository.
 
+## Atelier 2
+
+The existing editor links to `atelier/`, a separate six-player pixel studio with 26 head poses, animation preview, project JSON, PNG and game-mod ZIP export. Its `atelier2:` storage namespace is intentionally separate from the main editor. The local build generates the same authorized layout for both editors and starts with a blank demo atlas; the privately deployed user's demonstration artwork is not included in this repository. Open `atelier/` from the generated site, then import your own authorized artwork/project or draw it from scratch.
+
 ## Build locally
 
 Requirements: Git, Python 3.11+ (tested with 3.12.16), Pillow, .NET 8 SDK (tested with 8.0.400). Install Python and .NET from their official distributors. On Windows, use PowerShell; paths containing spaces need quotes.

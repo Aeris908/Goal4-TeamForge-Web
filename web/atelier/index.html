@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#10181c"><title>Goal 4 • Ателье</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><a style="color:#bef579;font-size:12px" href="../">← TeamForge</a><button id="squad" class="plain" aria-label="Команда"><span class="crest"></span><span id="who"></span><i data-i="down"></i></button><button class="soft" id="share"><i data-i="share"></i>Экспорт</button></header>
+<section id="editor">
+<div class="scene">
+<div class="sceneLeft"><button id="playerPick" class="bare"><b id="name"></b> <i data-i="down"></i></button><div id="role"></div><button id="source"></button></div>
+<canvas id="preview" width="72" height="64"></canvas>
+<div class="sceneRight"><button id="mirror" title="Развернуть игрока" aria-label="Развернуть игрока"><i data-i="flip"></i></button><button id="full" aria-label="Все кадры"><i data-i="full"></i></button></div>
+</div>
+<div id="bar"><button id="play">▶</button><button id="cycle">Движение</button><button id="auto">Ракурсы ✦</button><button id="mag">1×</button></div><button id="step" class="plain"><span id="stepname"></span><span id="progress"></span><i data-i="grid"></i></button>
+<div class="meter"><div id="fill"></div></div>
+<div class="prompt" id="hint"></div>
+<div id="board"><canvas id="paint" aria-label="Пиксельный холст головы"></canvas><div id="glass"><canvas id="lens" width="84" height="84"></canvas></div></div>
+<div id="tools"></div>
+<div class="swatches" id="pal"></div>
+<div class="actions"><button id="prev" class="soft" aria-label="Назад"><i data-i="left"></i></button><button id="options" class="soft"><i data-i="tune"></i>Ещё</button><button id="next" class="accent">Готово <i data-i="right"></i></button></div>
+</section>
+</main>
+<div id="shade" hidden><section id="panel"><div class="top"><h2 id="heading"></h2><button id="close" class="soft" aria-label="Закрыть"><i data-i="x"></i></button></div><article id="content"></article></section></div>
+<div id="toast" hidden></div><input hidden type="file" id="pick">
+<script src="storage.js"></script><script src="fflate.js"></script><script src="layout.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="studio.js"></script></body></html>

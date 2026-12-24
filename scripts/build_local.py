@@ -73,6 +73,8 @@ with tempfile.TemporaryDirectory(prefix='teamforge-local-') as name:
     run([dotnet,'run','--project','validator/test.csproj','--no-restore'],w)
     run([sys.executable,ROOT/'scripts/build_classic.py'],w)
     run([sys.executable,ROOT/'scripts/make_labels.py',upstream],w)
+    # Atelier uses the same locally generated geometry and blank demo atlas.
+    shutil.copyfile(w/'site/layout.js',w/'site/atelier/layout.js')
     # Optional upstream demo; never checked into this source tree.
     if a.demo:
         demo=(upstream/'team_editor/TeamForge-source/index.html').read_text(encoding='utf-8')
