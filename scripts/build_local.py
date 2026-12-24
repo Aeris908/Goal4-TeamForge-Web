@@ -72,6 +72,10 @@ with tempfile.TemporaryDirectory(prefix='teamforge-local-') as name:
     run([dotnet,'restore','validator/test.csproj','--configfile','NuGet.Config'],w)
     run([dotnet,'run','--project','validator/test.csproj','--no-restore'],w)
     run([sys.executable,ROOT/'scripts/build_classic.py'],w)
+    # SRI pins the actual locally generated classic atlas (compression may vary by platform).
+    ai=w/'site/atelier/index.html'
+    integ='sha256-'+base64.b64encode(hashlib.sha256((w/'site/classic-data.js').read_bytes()).digest()).decode()
+    ai.write_text(re.sub(r'(src="../classic-data\.js" integrity=")[^"]+(")',lambda m:m.group(1)+integ+m.group(2),ai.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
     run([sys.executable,ROOT/'scripts/make_labels.py',upstream],w)
     # Atelier uses the same locally generated geometry and blank demo atlas.
     shutil.copyfile(w/'site/layout.js',w/'site/atelier/layout.js')

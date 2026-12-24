@@ -12,7 +12,31 @@ function get(a,k){if(k<0)return 0;let o=(k>>6)*32+((k>>3)&7),v=0;for(let p=0;p<4
 function set(a,k,v){if(k<0)return;let o=(k>>6)*32+((k>>3)&7),b=7-(k&7);for(let p=0;p<4;p++){let i=o+p*8;a[i]=(a[i]&~(1<<b))|(((v>>p)&1)<<b)}}
 const maps=G.map(g=>{const [,,w,h]=g.box,m=new Int32Array(w*h).fill(-1);for(let p of g.pieces)for(let y=0;y<8;y++)for(let x=0;x<8;x++)m[(p.y+y)*w+p.x+x]=addr(p.tile,x,y,(p.flip_x?64:0)|(p.flip_y?128:0));return m});
 const demo=from64(LOUIS)
-let game=null;
+// Same verified, build-time decoded v0.7.1 body/pose atlas used by the main editor.
+// This is not a reconstruction of the raw BIN and is not written to localStorage.
+let hostedGame=null,game=null,gameSource='example';
+const nativeTone=a=>Array.from({length:a.length/3},(_,i)=>'#'+Array.from(a.slice(i*3,i*3+3),fmt).join('').toLowerCase());
+try {
+ if(typeof GAME_DB!=='undefined'&&GAME_DB.teams.length===14&&Object.keys(GAME_DB.poses).length===148&&Object.keys(GAME_DB.body).length===4144){
+  const tilepool=from64(GAME_DB.tiles);
+  hostedGame={parts(m,base,keeper){
+   const ps=GAME_DB.poses[m], ts=GAME_DB.body[base+'/'+Number(keeper)+'/'+m];let j=0;
+   if(!ps||!ts)throw Error('Недоступная игровая поза');
+   return ps.map(([t,x,y,f,b])=>{if(!b)return [t,x,y,f,null];let off=ts[j++]*32;return [0,x,y,f,tilepool.subarray(off,off+32)]});
+  }};
+  game=hostedGame;gameSource='hosted';
+ }
+}catch(e){console.warn('Официальные ресурсы Goal 4 недоступны',e.message)}
+function nativePalette(q,base){
+ let a=basic.slice();if(hostedGame){a=nativeTone(GAME_DB.palette);let kit=GAME_DB.teams[base].meta.palettes[0];a.splice(3,4,...nativeTone(GAME_DB.kits[kit]||GAME_DB.kits[0]));}a.splice(7,5,...q.pal);return a;
+}
+function officialTeam(n){
+ const t=fresh(),v=GAME_DB.teams[n],m=v.meta,art=from64(v.art);
+ if(art.length!==52425||new TextDecoder().decode(art.slice(0,8))!=='KTEAMAR1')throw Error('Неверные данные команды');
+ Object.assign(t,{base:n,ru:m.names.ru,en:m.names.en,colors:nativeTone(art.slice(8+6*8207+3136,8+6*8207+3136+9))});
+ for(let i=0;i<6;i++){let start=8+i*8207;Object.assign(t.players[i],m.characters[i].names,{head:b64(art.slice(start,start+8192)),pal:nativeTone(art.slice(start+8192,start+8207))});}
+ return validate(t);
+}
 function parseGame(raw){
  const b={},c={},word=i=>raw[i]|raw[i+1]<<8; let pos=9;
  for(let i=0;i<raw[8];i++){b[raw[pos]]=raw.subarray(pos+1,pos+8193);pos+=8193}
@@ -45,7 +69,7 @@ async function loadGame(file){
   }
  }
  if(!a||await sha(a)!==HASH)throw Error('Нужны данные T358 из полного релиза Goal 4 v0.7.1.');
- const parsed=parseGame(a);atelierStore.setItem('t358',b64(a));game=parsed
+ const parsed=parseGame(a);game=parsed;gameSource='local';try{atelierStore.setItem('t358',b64(a))}catch{}
 }
 function drawPlayer(canvas,head,pal,m,base,keeper,flip=false,zoom=false){
  let ctx=canvas.getContext('2d');ctx.clearRect(0,0,72,64);ctx.save();if(flip){ctx.translate(72,0);ctx.scale(-1,1)}

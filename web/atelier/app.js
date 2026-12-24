@@ -11,7 +11,7 @@ $('shade').onclick=e=>{if(e.target===$('shade'))hide()};$('close').onclick=hide;
 function btn(title,fn,cls='',parent=$('content')){let b=document.createElement('button');b.textContent=title;b.className=cls;b.onclick=fn;parent.append(b);return b}
 function add(tag,txt='',cls='',par=$('content')){let b=document.createElement(tag);b.className=cls;b.textContent=txt;par.append(b);return b}
 function ask(title,body,ok){panel(title);add('p',body);btn('Подтвердить',()=>{hide();ok()},'accent');btn('Отмена',hide)}
-function pal(q=p){let a=basic.slice();a.splice(7,5,...q.pal);return a}
+function pal(q=p){return nativePalette(q,team.base)}
 function persist(){p.head=b64(bank);p.pose=index;try{atelierStore.setItem('current',JSON.stringify(team));atelierStore.setItem('player',String(player))}catch(e){note('Хранилище заполнено. Сохраните проект в файл.')}}
 const histories=new WeakMap()
 function select(n){if(window.resetView)resetView();if(p)histories.set(p,[undo,redo]);player=n;p=team.players[n];index=p.pose;bank=from64(p.head);[undo,redo]=histories.get(p)||[[],[]];sceneFrame=G[index].frame;hide();persist();render()}
@@ -46,7 +46,7 @@ function sync(){
 function render(){
  $('who').textContent=team.ru;$('name').textContent=p.ru;$('role').textContent='№ '+(player+1)+' · '+(player===5?'Вратарь':'Полевой')
  document.querySelector('.crest').style.background='linear-gradient(90deg,'+team.colors[0]+' 33%,'+team.colors[1]+' 33% 66%,'+team.colors[2]+' 66%)'
- $('source').textContent=game?'T358 · подключено':'Пример · + T358'
+ $('source').textContent=gameSource==='hosted'?'T358 · оригинал':gameSource==='local'?'T358 · свой файл':'Пример · + T358'
  $('stepname').textContent=labels[index];$('progress').textContent=(p.done.includes(base(index))?'✓ ':'')+(order.indexOf(base(index))+1)+' / 22'
  $('fill').style.width=((order.indexOf(base(index))+1)*100/22)+'%';$('hint').textContent=hints[index]
  $('next').innerHTML=(p.done.length===22?'К составу':order.indexOf(base(index))===21?'Завершить':'Готово')+' '+icon('right')
@@ -127,17 +127,18 @@ function field(){
  let auto=btn('Обзор поз',()=>{running=!running;auto.textContent=running?'Пауза':'Обзор поз';clearInterval(loop);if(running)loop=setInterval(()=>update(+slider.value+1),380)},'',controls)
  btn('→',()=>update(+slider.value+1),'',controls);update(+slider.value)
  btn('Рисовать эту голову',()=>go(G.findIndex(g=>g.frames.includes(sceneFrame))),'accent')
- add('p',game?'Геометрия T358 · '+nation[team.base]+'. Цвета формы в примере условные. Обзор идёт по номерам кадров.':'Упрощённое тело. Подключите данные игры для точных поз и перекрытий.')
- btn(game?'Поменять данные игры':'Подключить Goal 4',dataPanel)
+ add('p',game?'Геометрия T358 · '+nation[team.base]+'. Обзор идёт по номерам кадров.':'Упрощённое тело. Подключите данные игры для точных поз и перекрытий.')
+ btn(game?'Источники графики T358':'Подключить Goal 4',dataPanel)
 }
 $('full').onclick=field
 function inputFile(mode,callback){const f=$('pick');f.value='';f.accept=mode;f.onchange=async()=>{if(!f.files.length)return;try{note('Читаю файл…');await callback(f.files[0])}catch(e){note('Ошибка. '+e.message)}};f.click()}
 function dataPanel(){
- panel('Графика Goal 4')
- add('p',game?'Данные T358 v0.7.1 подключены. Тело, расположение головы и порядок слоёв читаются из игры.':'Без игровых файлов показано условное тело. Выберите полный ZIP игры v0.7.1 или файл game/packs/classic/graphics/t358-sprites.bin. Из архива читается только графика игроков.')
- btn('Выбрать ZIP или BIN',()=>inputFile('*/*',async file=>{await loadGame(file);hide();render();note('Подключены игровые позы T358')}),'accent')
- add('p','Приложение хранит графику только на этом устройстве. В экспорт она не включается.')
- if(game)btn('Вернуться к примеру',()=>{atelierStore.removeItem('t358');game=null;hide();render()})
+ panel('Графика Goal 4');
+ add('p',gameSource==='hosted'?'Оригинальная графика Goal 4 v0.7.1 (T358) уже подключена с этого сайта: тела, слои и палитры всех 14 команд. Файлы загружать не нужно.':gameSource==='local'?'Подключён ваш файл T358 v0.7.1; точный SHA-256 проверен.':'Оригинальная графика сайта не загрузилась; показан условный пример. Можно повторить загрузку страницы или открыть точный файл T358.');
+ if(hostedGame)btn('Вернуться к графике сайта',()=>{atelierStore.removeItem('t358');game=hostedGame;gameSource='hosted';hide();render()}).disabled=gameSource==='hosted';
+ btn('Подключить свой ZIP или BIN',()=>inputFile('*/*',async file=>{await loadGame(file);hide();render();note('Подключены игровые позы T358')}),'accent');
+ add('p','Игровые ресурсы уже находятся на этом сайте с разрешения автора. Подключённый вручную файл остаётся на устройстве. В экспорт исходные файлы игры не включаются.');
+ if(!hostedGame&&game)btn('Вернуться к примеру',()=>{atelierStore.removeItem('t358');game=null;gameSource='example';hide();render()});
 }
 $('source').onclick=dataPanel
 function squad(){
@@ -163,6 +164,7 @@ function projects(){
  panel('Мои проекты');add('p','Текущая команда сохраняется автоматически. Перед переключением она остаётся в списке на телефоне.')
  function swap(t){try{atelierStore.setItem('save-'+team.id,JSON.stringify(team));atelierStore.removeItem('save-'+t.id);team=t;ghost=false;select(0)}catch(e){note('Недостаточно места. Сохраните проект в файл.')}}
  btn('+ Новая команда',()=>{let t=fresh();t.ru='Новая команда';t.en='New Team';t.players.forEach((q,i)=>{q.ru='Игрок '+(i+1);q.en='Player '+(i+1)});swap(t);settings()},'accent')
+ if(hostedGame)btn('Оригинальная команда · новая копия',()=>{panel('Основы Goal 4 v0.7.1');add('p','Создаётся отдельный проект с оригинальными головами, именами и палитрами всех шести игроков. Текущий проект сохраняется. Эмблема остаётся редактируемым образцом Ателье.');nation.forEach((name,n)=>btn(name,()=>{try{swap(officialTeam(n));note('Создана отдельная копия команды')}catch(e){note(e.message)}}))});
  btn('Импорт ZIP из Ателье',()=>importMod(swap))
  btn('Открыть файл проекта',()=>inputFile('*/*',async f=>{if(f.size>250000)throw Error('Выберите JSON из Ателье');let t=validate(JSON.parse(await f.text()));if(t.id===team.id||atelierStore.getItem('save-'+t.id))t.id=fresh().id;swap(t);note('Проект открыт')}))
  btn('Сохранить проект в файл',backup)
@@ -197,5 +199,6 @@ function exportPanel(){
 }
 $('share').onclick=exportPanel
 try{team=validate(JSON.parse(atelierStore.getItem('current')))}catch{team=fresh()}
-try{if(atelierStore.getItem('t358'))game=parseGame(from64(atelierStore.getItem('t358')))}catch{atelierStore.removeItem('t358')}
-select(Math.max(0,Math.min(5,Number(atelierStore.getItem('player'))||0)))
+select(Math.max(0,Math.min(5,Number(atelierStore.getItem('player'))||0)));
+// Older drafts keep their custom resource only if exactly the supported BIN.
+(async()=>{try{let v=atelierStore.getItem('t358');if(v){let raw=from64(v);if(raw.length!==940856||await sha(raw)!==HASH)throw Error('T358 mismatch');if(atelierStore.getItem('t358')!==v)return;game=parseGame(raw);gameSource='local';render()}}catch{atelierStore.removeItem('t358')}})();

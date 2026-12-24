@@ -8,6 +8,8 @@ Web-based team and pixel editor targeting **Kunio-kun Goal 4 v0.7.1**. Draw six 
 
 ## Atelier 2
 
+The generated editor automatically loads the same local `classic-data.js` used by the main editor (SRI-pinned). All fourteen original team's head and body resources are available without user clicks. The source does not include that generated asset file. The optional BIN importer validates the raw T358 SHA before use; existing project drafts remain unchanged.
+
 The existing editor links to `atelier/`, a separate six-player pixel studio with 26 head poses, animation preview, project JSON, PNG and game-mod ZIP export. Its `atelier2:` storage namespace is intentionally separate from the main editor. The local build generates the same authorized layout for both editors and starts with a blank demo atlas; the privately deployed user's demonstration artwork is not included in this repository. Open `atelier/` from the generated site, then import your own authorized artwork/project or draw it from scratch.
 
 ## Build locally
