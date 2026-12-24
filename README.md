@@ -6,6 +6,12 @@ Web-based team and pixel editor targeting **Kunio-kun Goal 4 v0.7.1**. Draw six 
 
 **This is not the game, a ROM, nor a redistribution of official game data.** Official artwork, game strings, geometry data, executable code, music and demonstration atlas are generated from your own local inputs and are not included here. Do not upload the privately generated output, original ZIP, PNG templates derived from the game, or game files to the repository. Follow the game and asset rights holders' terms; authorization for one local/non-commercial project is not a blanket right to redistribute. No license for the game data is granted by this repository.
 
+## TeamForge Studio (0.3.5)
+
+The main editor adds independent face/hair/accessory layers, reference-relative pose transfer, a reusable parts library, motion preview, team fitting room, custom multi-phase shots, export checks and contextual help. Existing Atelier 2 projects remain separate; use **Transfer project** to recover a copy without deleting the original.
+
+The private generated `motion.js` (including font glyphs) and `sequences.js` (89 native frame sequences) are deliberately excluded together with `classic-data.js`, `layout.js`, and `captions.js`. The local build generates the latter three from the authorized release. For the exact motion and font preview, provide your own authorized previously generated `motion.js` and `sequences.js` in a private folder using `--studio-resources /path/to/private-folder`; the build checks both SHA-256 values. The code-only build without those two files has a clearly marked approximate pose preview and no native font preview. Do not fetch or redistribute game assets through this source repository.
+
 ## Atelier 2
 
 The generated editor automatically loads the same local `classic-data.js` used by the main editor (SRI-pinned). All fourteen original team's head and body resources are available without user clicks. The source does not include that generated asset file. The optional BIN importer validates the raw T358 SHA before use; existing project drafts remain unchanged.

@@ -1,0 +1,100 @@
+:root{--accent:#c0f780;--tile:#233532;--dim:#b3cbc1;background:#0d1516;color:#edf6f1}body{background:radial-gradient(ellipse at 38% 0,#192c28,transparent 58%),#0d1516;min-height:100vh}
+main{max-width:1390px;padding-inline:clamp(12px,3vw,48px)}
+.mast{padding:18px 0}.mast strong{font-size:25px;letter-spacing:-1px}.labeltop{background:var(--lime);padding:4px 8px;color:#192419;font-weight:900;border-radius:4px}
+#editor,aside.side{box-shadow:0 12px 30px #0002;border-color:#31443f;background:#15211f}
+#editor{min-width:0}#squad{min-width:0}#share{flex-shrink:0}#menu{display:none}
+#film,#util,.frow,.twins{display:flex;align-items:center;gap:6px;min-width:0}
+#film button,#film select,#util button{background:#263a36;color:#e3efe9;font-size:13px;border-radius:9px;min-height:38px;flex:auto;padding:0 7px;min-width:0;white-space:nowrap;touch-action:manipulation}
+#film select{width:24%;font-weight:600;cursor:pointer}
+#film #run,#util #transfer{color:var(--accent);background:#304834}
+#film #before:active,#film #run[aria-pressed=true]{background:var(--accent);color:#15211f}
+#film #pickPose{font-family:monospace;font-size:12px}
+#film #run{font-family:Arial,sans-serif}
+#util{margin-bottom:6px}#mag{font-variant-numeric:tabular-nums}
+#paint{transform-origin:50% 50%}
+.frow{margin:8px 0}.frow button{flex:1;min-width:0;overflow-wrap:anywhere}
+.frow canvas,.diagnostic canvas{width:65px;flex:none;background:#255544;border-radius:8px}
+.pairs,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pairs button{display:block;position:relative;background:#1a302b;padding:4px 2px 9px;border:1px solid #3c5851;margin:0}
+.pairs .picked{border-color:var(--lime);background:#294637}
+.picked:after{position:absolute;content:"✓";top:2px;right:5px;color:var(--lime)}
+.pairs small{font-size:12px;color:#dfede6}.twins{gap:0}.twins canvas{width:50%}.twins canvas:first-child{opacity:.68}
+.avatar{margin:auto;width:min(180px,55%);background:#24614d;border-radius:16px}
+#content .choices button{height:52px;font-size:14px;line-height:1.2;padding:4px;margin:0}
+#content .cutGrid{width:min(100%,360px);touch-action:none;margin:auto;cursor:crosshair}
+.frow .part{height:42px;width:50px;object-fit:contain;background:#334744}
+#content .diagnostic{display:flex;justify-content:flex-start;text-align:left;font-size:13px;padding:4px}
+#content .frow button{padding:6px;line-height:1.3}
+#panel{max-height:92dvh}#vaultStatus{font-size:12px}
+.work .scene{background-color:#1d634c}
+#preview{height:117%;top:-6%}.sceneLeft{max-width:37%}
+#name{font-size:clamp(14px,1.3vw,19px)}
+#board{border:1px solid #40504d;min-width:0}
+#step{margin:0}.prompt{min-height:0;margin:0;color:#b1c8bf}
+#tools button{min-height:40px}
+@media(min-width:1001px){
+ .work{grid-template-columns:clamp(212px,20vw,265px) minmax(0,1fr);gap:15px}
+ .work #editor{grid-template-columns:minmax(305px,.93fr) minmax(0,1.2fr);gap:9px 16px}
+ .work #editor #board{grid-column:2;grid-row:2/12;align-self:stretch}
+ .work #editor #util{grid-column:2;grid-row:1;margin:0}
+ .work .editorLabel{grid-column:1;grid-row:1;margin:0;align-self:center}
+ .work .scene{height:clamp(161px,22vh,215px)}
+ .work #editor #paint{max-height:64vh}
+ .work #editor .actions{grid-column:1/-1!important}
+ .work .actions #next{flex:0 1 270px;margin-left:auto}
+ .work #tools{margin:0}
+ #lineup .rosterCell canvas{width:94px}
+ .work #editor #pal{margin:0}
+}
+@media(max-width:1000px){
+ #film{margin:6px 0}.prompt{margin:3px 0 7px}#film button,#film select,#util button{font-size:12px;padding:0 5px}
+ .work #editor #board{margin:6px 0}
+}
+@media(max-width:700px){
+ .mast,.studioNav,.side .navlinks,.side #identity,.side #newBase,.editorLabel,footer,.paletteIntro,.swatchSet small,.inkInfo span{display:none}
+ main{padding:0 9px 16px}.work{gap:5px}.work aside.side,.work #editor{display:block;padding:0;background:transparent;border:0;box-shadow:none}
+ header{height:47px}#menu{display:flex;min-height:34px;width:38px;font-size:19px}
+ #squad{margin-right:auto;max-width:57vw}#share{font-size:12px}
+ .work .scene{height:clamp(100px,15dvh,155px);background-color:#175946;box-shadow:0 -8px #101a18}
+ #lineup .rosterCell{min-height:48px;display:grid;justify-items:center;grid-template-rows:35px 14px;padding:2px 0}
+ #lineup .rosterCell canvas{width:45px}
+ #lineup .rosterCell small{max-width:14vw;font-size:9px}
+ .work #editor #paint{max-height:clamp(159px,29dvh,320px)}
+ .work #editor #board{min-height:150px;margin:5px 0}
+ #film button,#util button,#film select{min-height:35px}
+ #step{height:30px;min-height:30px;font-size:15px}
+ .prompt{font-size:11px;line-height:1.25;margin:4px 0 6px}
+ #tools{margin:4px 0}#tools button{padding:0 6px}
+ #pal{display:flex;gap:4px;flex-wrap:wrap;margin:0}
+ .swatchSet{flex:1 1 42%}.swatchSet:first-child{flex:3 1 30%}.swatchSet:nth-child(2){flex:5 1 59%}
+ .swatchSet:last-child{flex:1 1 100%}
+ .inkRow button{max-width:none;min-height:36px;height:36px!important}.inkInfo{min-height:18px;margin:4px 0;font-size:11px}
+ #source{font-size:10px;padding:0 6px}#role{margin-bottom:3px;font-size:11px}
+ .actions{padding-bottom:env(safe-area-inset-bottom)}
+ #vaultStatus{display:block;margin-left:auto;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:23vw}
+}
+@media(max-width:360px){#film button,#film select,#util button{font-size:11px;padding:0 3px}#film,#util{gap:3px}}
+@media(min-width:1001px){.work #editor #util{grid-column:2!important}.work #editor .editorLabel{grid-column:1!important}}
+#content .shotPlot{width:100%;height:auto;max-height:160px;background:#113d33;border-radius:12px;margin:6px auto}
+#content .ballGrid{width:min(185px,72%);height:auto;margin:auto;touch-action:none;background:#324443}
+#content button:disabled{opacity:.5}
+#content .frow .dotInk{min-height:36px;border:2px solid #495a56;flex:0 1 43px}
+#content .frow .dotInk.active{border:3px solid var(--lime)}
+#content .frow .dotInk:first-child{background:#304840}
+#content .frow button{min-width:0}
+#content .frow select{min-width:0}
+@media(max-width:700px){.swatchSet:first-child{flex:5 1 50%}.swatchSet:nth-child(2){flex:4 1 40%}.inkInfo{display:none}.work #editor #tools{margin:2px 0}.actions{margin-top:5px}}
+
+@media(max-width:700px){#vaultStatus{font-size:12px;max-width:23vw;flex-shrink:0}header{gap:7px}.rosterCell small{font-size:11px!important}.prompt{font-size:12px}#source{font-size:11px}.work #editor #paint{max-height:min(29dvh,62vw)}}
+@media(max-width:375px){header #share i{display:none}header #share{padding:0 10px}.work #editor #paint{max-height:28dvh}.work .scene{height:clamp(88px,14dvh,125px)}#vaultStatus{font-size:11px}#source{font-size:10px}}
+@media(max-width:700px) and (max-height:760px){.work #editor .prompt{display:none}#lineup .rosterCell small{display:none}#lineup .rosterCell{grid-template-rows:35px;min-height:36px}#film{margin:4px 0}.work #editor #board{margin:4px 0}}
+
+/* Help: readable on touchscreens and hidden only when the panel is closed. */
+#util #studioHelp{flex:0 0 34px;font-weight:800;font-size:17px;border:1px solid #60806c;color:var(--lime);padding:0}
+#content .studioHelpGroup{padding:10px 0;border-bottom:1px solid #40504d}
+#content .studioHelpRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #344640}
+#content .studioHelpRow:last-child{border-bottom:0}#content .studioHelpRow strong{display:block;color:#e5f6e8;font-size:15px}#content .studioHelpRow .fieldNote{display:block;margin:4px 0 0;line-height:1.45}
+#content .studioHelpRow button{margin:0;min-height:36px;font-size:12px;min-width:76px;padding:5px 8px}
+#content .choices button.studioDescribed{height:auto;min-height:92px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:5px;padding:9px;white-space:normal;overflow-wrap:anywhere;font-weight:650}
+#content .studioMenuDescription{font-weight:400;font-size:11px;line-height:1.35;color:#afc7bc}
+@media(max-width:700px){#util{gap:4px}#util #studioHelp{flex-basis:30px;font-size:15px}#content .studioHelpRow{gap:7px}#content .choices button.studioDescribed{min-height:100px}}

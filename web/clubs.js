@@ -1,10 +1,10 @@
 'use strict';
 // A separate key space: never overwrite the v1 draft during migration, even if the new database is full.
 const ClubVault=(()=>{
-const req=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error)}),uid=()=>globalThis.crypto?.randomUUID?.()||fresh().id+'-'+Date.now().toString(36), now=()=>Date.now(), ftime=n=>new Date(n).toLocaleString('ru-RU'), FALL='goal4.teamforge.v2.recovery.', LEG=prefix+'draft', LIMIT=24;
+const req=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error)}),uid=()=>globalThis.crypto?.randomUUID?.()||fresh().id+'-'+Date.now().toString(36), now=()=>Date.now(), ftime=n=>new Date(n).toLocaleString('ru-RU'), FALL='goal4.teamforge.review.recovery.', LEG=prefix+'draft', LIMIT=24;
 const writer=uid();let latest=null,transition=false;
 let db,active=null,quiet=false,ready=false,blocked=false,chain=Promise.resolve(),seen=new Map(),alias='',last='',mode='loading';
-function status(msg,bad=false){let e=$('vaultStatus');if(e){e.textContent=msg;e.classList.toggle('bad',bad)}}
+function status(msg,bad=false){let e=$('vaultStatus');if(e){e.title=msg;e.textContent=msg==='Сохранено на устройстве'?'Сохранено':msg;e.classList.toggle('bad',bad)}}
 function legacy(k){try{return localStorage.getItem(k)}catch{return null}}
 // Allow old on-device drafts to be opened or backed up. Do not silently interpret a future file format as v1.
 function incoming(t){if(!rec(t))throw Error('Нужен JSON проекта мастерской.');if('version'in t&&t.version!==1)throw Error('Версия проекта не поддерживается: этот редактор открывает JSON версии 1.');storable(t);
@@ -33,7 +33,7 @@ async function flush(){if(!ready||!db)throw Error('Коллекция недос
 async function cp(reason='Ручная версия'){await flush();persist();await chain;if(blocked)throw Error('Не сохранено');return later(()=>put(active,JSON.stringify(team),player,reason,true))}
 async function newClub(t,slot=0,title='',reason='Первая версия'){const j=JSON.stringify(t),r=make(uid(),j,slot,title);await tx(['clubs','history','meta'],'readwrite',async({clubs,history,meta})=>{await req(clubs.add(r));await remember(history,r,reason);await req(meta.put({k:'active',v:r.id}))});show(r);return r}
 function action(fn){return async()=>{try{await fn()}catch(e){note('Не выполнено: '+(e.message||e))}}}
-async function mount(){const main=document.querySelector('main');main.inert=true;try{const o=indexedDB.open('goal4.teamforge.club-vault',1);o.onupgradeneeded=()=>{let d=o.result;d.createObjectStore('clubs',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'});d.createObjectStore('history',{keyPath:['id','rev']}).createIndex('id','id')};o.onblocked=()=>status('Закройте другую вкладку редактора',true);db=await req(o);db.onversionchange=()=>{db.close();freeze('Обновите вкладку редактора.',JSON.stringify(team))};
+async function mount(){const main=document.querySelector('main');main.inert=true;try{const o=indexedDB.open('goal4.teamforge.studio-review-v1',1);o.onupgradeneeded=()=>{let d=o.result;d.createObjectStore('clubs',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'});d.createObjectStore('history',{keyPath:['id','rev']}).createIndex('id','id')};o.onblocked=()=>status('Закройте другую вкладку редактора',true);db=await req(o);db.onversionchange=()=>{db.close();freeze('Обновите вкладку редактора.',JSON.stringify(team))};
  let row=await tx(['clubs','meta','history'],'readwrite',async({clubs,meta,history})=>{let mark=await req(meta.get('active')),old=mark?await req(clubs.get(mark.v)):null;if(old)return old;
  let raw=legacy(LEG),t,valid=false;try{if(raw){t=storable(JSON.parse(raw));valid=true}}catch{};if(!valid)t=tc(team);
  let r=make(uid(),valid && t.badge?raw:JSON.stringify(t.badge?t:tc(team)),Math.min(5,Math.max(0,Math.trunc(Number(legacy(prefix+'slot'))||0))));await req(clubs.add(r));await remember(history,r,valid?'Из предыдущего редактора':'Первый черновик');await req(meta.put({k:'migration',v:raw?'Оригинал v1 оставлен без изменений':'Новый профиль'}));await req(meta.put({k:'active',v:r.id}));return r});

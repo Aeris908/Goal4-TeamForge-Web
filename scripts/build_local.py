@@ -18,6 +18,7 @@ ap.add_argument('--release',type=P,required=True,help='your own authorized origi
 ap.add_argument('--upstream',type=P,required=True,help='clean local git checkout at '+PIN)
 ap.add_argument('--dotnet',default='dotnet',help='.NET 8 SDK executable path')
 ap.add_argument('--output',type=P,default=ROOT/'dist'/'site',help='new output directory (must not already exist)')
+ap.add_argument('--studio-resources',type=P,help='optional private directory containing verified motion.js and sequences.js extracted from your authorized v0.7.1 inputs')
 ap.add_argument('--demo',action='store_true',help='include upstream demo in PRIVATE output only')
 a=ap.parse_args(); release=a.release.resolve(); upstream=a.upstream.resolve(); output=a.output.resolve()
 require(not output.exists(),'Output path already exists; choose a NEW directory.')
@@ -77,6 +78,19 @@ with tempfile.TemporaryDirectory(prefix='teamforge-local-') as name:
     integ='sha256-'+base64.b64encode(hashlib.sha256((w/'site/classic-data.js').read_bytes()).digest()).decode()
     ai.write_text(re.sub(r'(src="../classic-data\.js" integrity=")[^"]+(")',lambda m:m.group(1)+integ+m.group(2),ai.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
     run([sys.executable,ROOT/'scripts/make_labels.py',upstream],w)
+    # Keep generated game metadata out of the source repository. Use exact local inputs when supplied.
+    if a.studio_resources:
+        src=a.studio_resources.resolve()
+        for name,expected in {'motion.js':'196a67fed106403d21cc09f33cd694de6f67ef823d58f80191e4ac0fdc54e2c6','sequences.js':'f05c49bd5d6806e514fe660c2d075a2336cbcb76fc1954077680556fa9422c1f'}.items():
+            require((src/name).is_file() and digest(src/name)==expected,'Missing or mismatched private generated resource: '+name)
+            shutil.copyfile(src/name,w/'site'/name)
+    else:
+        # Non-game fallback derived only from locally generated frame groups; no exact timing/font is implied.
+        frames=[x['frame'] for x in g]
+        (w/'site/motion.js').write_text('const GAME_MOTION='+compact({'run':frames[:2],'kick':frames[2:4],'fall':frames[4:6]})+',GAME_FONT={};const STUDIO_FALLBACK=true;',encoding='utf-8')
+        (w/'site/sequences.js').write_text('const sequences={};',encoding='utf-8')
+    main=w/'site/index.html'
+    main.write_text(re.sub(r'(src="classic-data\.js" integrity=")[^"]+(")',lambda m:m.group(1)+integ+m.group(2),main.read_text(encoding='utf-8')),encoding='utf-8',newline='\n')
     # Atelier uses the same locally generated geometry and blank demo atlas.
     shutil.copyfile(w/'site/layout.js',w/'site/atelier/layout.js')
     # Optional upstream demo; never checked into this source tree.

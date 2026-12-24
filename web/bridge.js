@@ -132,3 +132,10 @@ async function inspectMod(raw){if(raw.length>24e6)throw Error('ZIP больше 
  for(const [key,d] of filemap)if(key!==path&&key!==t.artPath)t.other[key]=b64(d);return t}}
 }
 
+
+function franceExample(){
+ let t=classicTeam(3),f=fresh();t.ru=f.ru;t.en=f.en;t.colors=f.colors;t.kit=129
+ Object.assign(t.players[0],f.players[0],{reference:LOUIS,refPal:f.players[0].pal})
+ let raw=[];badge(raw,f.colors);t.badge=b64(Uint8Array.from(raw.slice(0,3136)));t.badgePal=tone(Uint8Array.from(raw.slice(3136)))
+ return t
+}

@@ -13,7 +13,8 @@ function add(tag,txt='',cls='',par=$('content')){let b=document.createElement(ta
 function ask(title,body,ok){panel(title);add('p',body);btn('Подтвердить',()=>{hide();ok()},'accent');btn('Отмена',hide)}
 function pal(q=p){let a=basic.slice();a.splice(7,5,...q.pal);return a}
 function persist(){p.head=b64(bank);p.pose=index;try{localStorage.setItem('current',JSON.stringify(team));localStorage.setItem('player',String(player))}catch(e){note('Хранилище заполнено. Сохраните проект в файл.')}}
-function select(n){player=n;p=team.players[n];index=p.pose;bank=from64(p.head);undo=[];redo=[];sceneFrame=G[index].frame;hide();persist();render()}
+const perPlayer=new WeakMap()
+function select(n){if(p)perPlayer.set(p,{undo,redo,head:p.head});player=n;p=team.players[n];index=p.pose;bank=from64(p.head);let hist=perPlayer.get(p);undo=hist?.head===p.head?hist.undo:[];redo=hist?.head===p.head?hist.redo:[];sceneFrame=G[index].frame;hide();persist();render()}
 function go(i){index=i;sceneFrame=G[i].frame;hide();persist();render()}
 function base(i){return linked[i]??i}
 function layers(){let w=G[index].box[2],h=G[index].box[3];return {w,h,map:maps[index]}}
@@ -51,10 +52,10 @@ function render(){
  $('next').innerHTML=(p.done.length===22?'К составу':order.indexOf(base(index))===21?'Завершить':'Готово')+' '+icon('right')
  $('prev').disabled=index===0;swatches();draw()
 }
-const snapshot=()=>({head:b64(bank),pal:[...p.pal],done:[...p.done],i:index});
+const snapshot=()=>({reference:p.reference,refPal:p.refPal,generated:tc(p.generated),studio:tc(p.studio),head:b64(bank),pal:[...p.pal],done:[...p.done],i:index});
 function record(){undo.push(snapshot());if(undo.length>48)undo.shift();redo=[]}
 function changed(){p.done=p.done.filter(i=>i!==base(index));persist();render()}
-function historyStep(src,dest){if(!src.length)return;dest.push(snapshot());const v=src.pop();p.pal=v.pal;p.done=v.done;bank=from64(v.head);go(v.i)}
+function historyStep(src,dest){if(!src.length)return;dest.push(snapshot());const v=src.pop();p.reference=v.reference;p.refPal=v.refPal;p.generated=v.generated;p.studio=v.studio;p.pal=v.pal;p.done=v.done;bank=from64(v.head);go(v.i)}
 for(let [id,title] of Object.entries({pen:'Карандаш',erase:'Ластик',bucket:'Заливка',drop:'Пипетка',undo:'Отменить',redo:'Повторить',color:'Изменить цвет'})){
  if(['undo','color'].includes(id))add('div','','sep',$('tools'))
  let a=btn('',()=>{if(id==='undo')return historyStep(undo,redo);if(id==='redo')return historyStep(redo,undo);if(id==='color')return editColor(ink>=7&&ink<=11?ink:7);kind=id;sync()},'',$('tools'));a.id=id;a.title=title;a.setAttribute('aria-label',title);a.innerHTML=icon(id)
@@ -77,7 +78,7 @@ function paint(e,first){
  if(kind==='bucket'){if(first)fill(x,y,ink)}
  else{
   let dx=x-stroke.x,dy=y-stroke.y,n=Math.max(1,Math.abs(dx),Math.abs(dy));
-  for(let i=0;i<=n;i++){let ix=stroke.x+Math.round(dx*i/n),iy=stroke.y+Math.round(dy*i/n);set(bank,map[iy*w+ix],kind==='erase'?0:ink)}
+  for(let i=0;i<=n;i++){let ix=stroke.x+Math.round(dx*i/n),iy=stroke.y+Math.round(dy*i/n);if(window.studioPen)studioPen(map,ix,iy,w);else set(bank,map[iy*w+ix],kind==='erase'?0:ink)}
  }
  stroke.x=x;stroke.y=y;draw()
  let box=$('glass'),ctx=$('lens').getContext('2d');box.style.display='block';box.style.left=x<w/2?'auto':'6px';box.style.right=x<w/2?'6px':'auto';ctx.fillStyle='#192227';ctx.fillRect(0,0,84,84);ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,(x-3)*24,(y-3)*24,168,168,0,0,84,84);ctx.strokeStyle='#c0f780';ctx.lineWidth=2;ctx.strokeRect(36,36,12,12)
@@ -88,14 +89,14 @@ function end(e){if(stroke?.id===e.pointerId){stroke=null;$('glass').style.displa
 $('paint').onpointerup=end;$('paint').onlostpointercapture=end;$('paint').onpointercancel=end;
 $('prev').onclick=()=>go(order[Math.max(0,order.indexOf(base(index))-1)])
 $('next').onclick=()=>{
- if(!maps[index].some(k=>get(bank,k))){note('Сначала нарисуйте видимую часть головы');return}
+ if(maps[index].filter(k=>get(bank,k)).length<8){note('Слишком мало видимых пикселей для подтверждения');return}
  if(!p.done.includes(base(index)))p.done.push(base(index));persist()
  if(p.done.length===22){render();squad();return}
  let at=order.indexOf(base(index));go(order.slice(at+1).find(i=>!p.done.includes(i))??order.find(i=>!p.done.includes(i)))
 }
 $('mirror').onclick=()=>{flip=!flip;preview()}
 $('step').onclick=()=>{panel('Все ракурсы','<p>22 рисунка дают 26 вариантов. Значок ↔ отмечает общие тайлы. Правки на них видны в обеих позах.</p>');let grid=add('div','','frames');G.forEach((g,i)=>{let b=btn('',()=>go(i),(index===i?'active ':'')+(p.done.includes(base(i))?'done':''),grid);let c=add('canvas','','',b);c.width=24;c.height=24;const [,,w,h]=g.box,ctx=c.getContext('2d'),colors=pal();hm(G[i],bank).forEach((k,j)=>{if(get(bank,k)){ctx.fillStyle=colors[get(bank,k)];ctx.fillRect(j%w+(24-w)/2,Math.floor(j/w)+(24-h)/2,1,1)}});add('span',fmt(g.frame)+(i in linked?' ↔':''),'',b)})}
-function readGrid(){let {w,h,map}=layers();return {w,h,a:map.map(k=>get(bank,k))}}
+function readGrid(){let {w,h,map}=layers();return {w,h,map,a:map.map(k=>get(bank,k))}}
 function applyGrid(fn){record();let {w,h,map}=layers(),old=readGrid().a;map.forEach((k,j)=>set(bank,k,fn(j%w,Math.floor(j/w),old,w,h,k)));changed()}
 $('options').onclick=()=>{
  panel('Правка головы','<p>Тело заблокировано. Меняются только пиксели головы и личная палитра.</p>')
@@ -110,7 +111,7 @@ $('options').onclick=()=>{
  let moves=add('div','','split');for(const [s,dx,dy] of [['←',-1,0],['↑',0,-1],['↓',0,1],['→',1,0]])btn(s,()=>{hide();applyGrid((x,y,a,w,h)=>x-dx<0||x-dx>=w||y-dy<0||y-dy>=h?0:a[(y-dy)*w+x-dx])},'',moves)
  btn('Вернуть образец в этот ракурс',()=>{hide();applyGrid((x,y,a,w,h,k)=>get(demo,k))})
  btn('Очистить этот ракурс',()=>{hide();applyGrid(()=>0)},'warn')
- btn('Нарисовать игрока с нуля',()=>ask('Чистая голова','Все ракурсы этого игрока очистятся. Включится полупрозрачная подсказка. Её можно выключить в «Ещё».',()=>{record();bank=bytes(8192);p.done=[];ghost=true;go(0)}),'warn')
+ btn('Нарисовать игрока с нуля',()=>ask('Чистая голова','Все ракурсы этого игрока очистятся. Включится полупрозрачная подсказка. Её можно выключить в «Ещё».',()=>{record();bank=bytes(8192);p.done=[];delete p.studio;ghost=true;go(0)}),'warn')
 }
 function field(){
  panel('На поле');let wrap=add('div','','pitch'),cv=add('canvas','','',wrap);cv.id='fieldCanvas';cv.width=72;cv.height=64
